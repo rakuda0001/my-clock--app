@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>The Eternal Museum Chrono-Schedule</title>
+    <style>
+        :root {
+            --gold: linear-gradient(145deg, #f9e17d, #bf953f, #8a6e2f, #bf953f, #f9e17d);
+            --gold-border: #5c441a;
+            --marble: radial-gradient(circle at center, #ffffff 0%, #dcdcdc 70%, #c0c0c0 100%);
+            --bg-dark: #0a0805;
+            --font-main: 'Georgia', serif;
+            --ruby: radial-gradient(circle at 30% 30%, #ff4d4d, #800000);
+            --emerald: radial-gradient(circle at 30% 30%, #4dff4d, #004d00);
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #d4b483;
+            font-family: var(--font-main);
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- 左側：絵画のような豪華な時計 --- */
+        .clock-section {
+            flex: 1.2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #2a1b0a 0%, #0a0805 100%);
+            border-right: 3px double #5c441a;
+        }
+
+        .museum-frame {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            padding: 25px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9), inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* 宝石の配置（12, 3, 6, 9時） */
+        .gem {
+            position: absolute;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            z-index: 10;
+            border: 2px solid #3d2b1f;
+        }
+
+        .clock-face {
+            width: 100%; height: 100%;
+            background: var(--marble);
+            border-radius: 50%;
+            border: 12px solid #2a1b0a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 歯車の装飾（背景に透ける感じ） */
+        .gears-bg {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px; height: 300px;
+            border: 2px dashed rgba(138, 110, 47, 0.2);
+            border-radius: 50%;
+            animation: rotateGear 60s linear infinite;
+        }
+
+        @keyframes rotateGear { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .hand {
+            position: absolute;
+            bottom: 50%; left: 50%;
+            transform-origin: bottom;
+            background: #1a120b;
+        }
+        .hour { width: 14px; height: 130px; margin-left: -7px; clip-path: polygon(50% 0%, 100% 20%, 80% 100%, 20% 100%, 0% 20%); z-index: 3; }
+        .minute { width: 8px; height: 180px; margin-left: -4px; clip-path: polygon(50% 0%, 100% 10%, 70% 100%, 30% 100%, 0% 10%); z-index: 4; }
+        .second { width: 3px; height: 210px; margin-left: -1.5px; background: #a52a2a; z-index: 5; }
+
+        /* --- 右側：カレンダーと予定表 --- */
+        .schedule-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #0f0a05;
+        }
+
+        .calendar-card {
+            background: rgba(42, 27, 10, 0.4);
+            border: 2px solid #5c441a;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #d4b483;
+            color: #d4b483;
+            cursor: pointer;
+            padding: 5px 15px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .day-label { font-size: 0.8rem; padding-bottom: 10px; text-align: center; color: #8a6e2f; }
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(212, 180, 131, 0.1);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .day:hover { background: rgba(212, 180, 131, 0.2); }
+
+        /* 土日の色分け */
+        .sun { color: #ff6b6b; font-weight: bold; } /* 日曜日：赤 */
+        .sat { color: #6ba6ff; font-weight: bold; } /* 土曜日：青 */
+        .today { background: #8a6e2f !important; color: white !important; border-radius: 50%; }
+
+        #note-area {
+            flex-grow: 1;
+            background: #1a120b;
+            border: 2px solid #3d2b1f;
+            color: #f4e4bc;
+            padding: 15px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="clock-section">
+    <div class="museum-frame">
+        <div class="gem" style="top: -15px; left: 50%; transform: translateX(-50%); background: var(--ruby);"></div>
+        <div class="gem" style="bottom: -15px; left: 50%; transform: translateX(-50%); background: var(--ruby);"></div>
+        <div class="gem" style="left: -15px; top: 50%; transform: translateY(-50%); background: var(--emerald);"></div>
+        <div class="gem" style="right: -15px; top: 50%; transform: translateY(-50%); background: var(--emerald);"></div>
+
+        <div class="clock-face">
+            <div class="gears-bg"></div>
+            <div style="position:absolute; top:10px; width:100%; text-align:center; font-weight:bold; color:#2a1b0a; font-size:1.5rem;">XII</div>
+            <div style="position:absolute; bottom:10px; width:100%; text-align:center; font-weight:bold; color:#2a1b0a; font-size:1.5rem;">VI</div>
+            
+            <div class="hand hour" id="hour"></div>
+            <div class="hand minute" id="minute"></div>
+            <div class="hand second" id="second"></div>
+        </div>
+    </div>
+</div>
+
+<div class="schedule-section">
+    <div class="calendar-card">
+        <div class="calendar-header">
+            <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+            <h2 id="month-display">Month Year</h2>
+            <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendar-days"></div>
+    </div>
+    
+    <div style="display:flex; justify-content: space-between; align-items: flex-end;">
+        <h3 id="selected-date-title">Select a date</h3>
+        <span id="save-status" style="font-size: 0.8rem; color: #8a6e2f;"></span>
+    </div>
+    <textarea id="note-area" placeholder="ここに予定を書き込んでください。自動的に保存されます。"></textarea>
+</div>
+
+<script>
+    // --- 時計の更新 ---
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('second').style.transform = `rotate(${(now.getSeconds()/60)*360}deg)`;
+        document.getElementById('minute').style.transform = `rotate(${(now.getMinutes()/60)*360}deg)`;
+        document.getElementById('hour').style.transform = `rotate(${(now.getHours()%12/12)*360 + (now.getMinutes()/60)*30}deg)`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // --- カレンダー & 保存機能 ---
+    let currentViewDate = new Date();
+    let selectedDateKey = "";
+
+    function renderCalendar() {
+        const year = currentViewDate.getFullYear();
+        const month = currentViewDate.getMonth();
+        document.getElementById('month-display').innerText = `${year}年 ${month + 1}月`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById('calendar-days');
+        grid.innerHTML = '';
+
+        const labels = ['日','月','火','水','木','金','土'];
+        labels.forEach((d, i) => {
+            const el = document.createElement('div');
+            el.className = `day-label ${i===0 ? 'sun' : (i===6 ? 'sat' : '')}`;
+            el.innerText = d;
+            grid.appendChild(el);
+        });
+
+        for(let i=0; i<firstDay; i++) grid.appendChild(document.createElement('div'));
+
+        for(let i=1; i<=lastDate; i++) {
+            const el = document.createElement('div');
+            el.className = 'day';
+            const dayOfWeek = new Date(year, month, i).getDay();
+            
+            if(dayOfWeek === 0) el.classList.add('sun');
+            if(dayOfWeek === 6) el.classList.add('sat');
+            if(i === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) {
+                el.classList.add('today');
+            }
+
+            el.innerText = i;
+            el.onclick = () => selectDate(year, month + 1, i);
+            grid.appendChild(el);
+        }
+    }
+
+    function selectDate(y, m, d) {
+        selectedDateKey = `note_${y}_${m}_${d}`;
+        document.getElementById('selected-date-title').innerText = `${y}年${m}月${d}日の予定`;
+        // LocalStorageから読み込み
+        const savedNote = localStorage.getItem(selectedDateKey) || "";
+        document.getElementById('note-area').value = savedNote;
+    }
+
+    // 入力するたびに保存（LocalStorage）
+    document.getElementById('note-area').oninput = (e) => {
+        if(!selectedDateKey) return;
+        localStorage.setItem(selectedDateKey, e.target.value);
+        document.getElementById('save-status').innerText = "保存済み";
+        setTimeout(() => { document.getElementById('save-status').innerText = ""; }, 1000);
+    };
+
+    function changeMonth(diff) {
+        currentViewDate.setMonth(currentViewDate.getMonth() + diff);
+        renderCalendar();
+    }
+
+    renderCalendar();
+    // 初期状態で今日を選択
+    const today = new Date();
+    selectDate(today.getFullYear(), today.getMonth()+1, today.getDate());
+</script>
+
+</body>
+</html>
